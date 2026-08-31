@@ -1,0 +1,362 @@
+/*
+ * Copyright (c) 2026, Parth Fadadu
+ * License: MIT. See license.txt
+ *
+ * Styles are scoped to classes this app adds itself (.nfa-*). Nothing here
+ * overrides a Frappe selector, so a Frappe upgrade cannot silently break the
+ * look, and uninstalling the app removes every trace.
+ */
+
+/* ------------------------------------------------------------------ bell */
+
+/*
+ * Frappe's navbar gives .nav-link `padding: 0` and the bell svg is `.icon-sm`
+ * (16x16), so the button box is exactly 16x16 with nothing to spare.
+ *
+ * The padding here creates room for the highlight disc and a larger click
+ * target; the equal negative margin cancels it out of the layout, so the rest
+ * of the navbar never shifts when the unread state appears or clears.
+ */
+.navbar .dropdown-notifications .notifications-icon.nfa-bell {
+	position: relative;
+	overflow: visible;
+	padding: 6px;
+	margin: -6px;
+	border-radius: 50%;
+	transform-origin: 50% 15%;
+}
+
+/*
+ * Soft coloured disc behind the bell while anything is unread.
+ * Painted as the button's own background rather than a `z-index: -1`
+ * pseudo-element, which would fall behind the navbar's background.
+ * The rgba line is a fallback for browsers without color-mix().
+ */
+.navbar .dropdown-notifications .notifications-icon.nfa-bell.nfa-highlight {
+	background-color: rgba(224, 54, 54, 0.14);
+	background-color: color-mix(in srgb, var(--red-500, #e03636) 14%, transparent);
+}
+
+/*
+ * The pulsing disc: a circle that grows from radius 0 out past the bell and
+ * fades as it goes, then starts over.
+ *
+ * It is a real (if pseudo) element rather than an animated `background-size`,
+ * because the size and the fade have to run independently - and `opacity` on
+ * the button itself would fade the bell and badge along with it.
+ */
+.navbar .dropdown-notifications .notifications-icon.nfa-bell.nfa-highlight::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	/* A step darker than the bell itself (--red-600 vs --red-500) so the ripple
+	 * reads as a deeper wash rather than a paler version of the icon. */
+	background-color: var(--red-600, #cc2929);
+	transform: translate(-50%, -50%) scale(0);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.navbar .dropdown-notifications .notifications-icon.nfa-bell.nfa-halo-pulse::before {
+	animation: nfa-halo-ping 1.8s ease-out infinite;
+}
+
+@keyframes nfa-halo-ping {
+	0% { transform: translate(-50%, -50%) scale(0); opacity: 0.7; }
+	70% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+	100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+}
+
+/*
+ * The ripple is absolutely positioned, so it would otherwise paint over the
+ * bell (positioned boxes paint above static ones). Lifting every icon span
+ * onto its own layer keeps the bell and the badge on top. Scoped to .nfa-bell
+ * and stacking only - no size, colour or spacing.
+ */
+.navbar .dropdown-notifications .notifications-icon.nfa-bell > span:not(.nfa-badge) {
+	position: relative;
+	z-index: 1;
+}
+
+/*
+ * Espresso icons are drawn with `fill="var(--icon-stroke)"` on the path (see
+ * .es-icon in Frappe's icons.scss, which deliberately swaps fill and stroke).
+ * Recolouring therefore means overriding that variable - setting `stroke` or
+ * `color` on the svg has no effect on these icons.
+ *
+ * On the solid glyph this fills the whole bell, not just its outline.
+ * `.nfa-red` is applied by JS, either always or only while unread.
+ */
+.navbar .dropdown-notifications .notifications-icon.nfa-bell.nfa-red .es-icon {
+	--icon-stroke: var(--red-500, #e03636);
+}
+
+/* ------------------------------------------------------------- bell glyph */
+
+/*
+ * Frappe's navbar bell is an outline glyph (`es-line-notifications`). For a
+ * solid bell this app injects its own span referencing Frappe's own
+ * `es-solid-notification` symbol - same sprite, same icon set, no duplicated
+ * path data - and hides Frappe's two spans while it is in use.
+ *
+ * `.nfa-solid` is only added once JS has confirmed that symbol exists, so on a
+ * Frappe build without it the stock outline bell is left alone.
+ */
+.navbar .dropdown-notifications .notifications-icon.nfa-bell .nfa-bell-glyph {
+	display: none;
+	line-height: 0;
+}
+
+.navbar .dropdown-notifications .notifications-icon.nfa-bell.nfa-solid .nfa-bell-glyph {
+	display: inline-block;
+}
+
+/*
+ * Frappe's bell is `.icon-sm` (16px), which is small for something meant to be
+ * noticed. The injected glyph takes its size from --nfa-bell-size, set on the
+ * button by JS from the Bell Icon Size setting. Because the glyph is always
+ * present in solid mode, the button's width does not change between the read
+ * and unread states - so nothing in the navbar shifts.
+ */
+.navbar .dropdown-notifications .notifications-icon.nfa-bell .nfa-bell-glyph .es-icon {
+	width: var(--nfa-bell-size, 20px);
+	height: var(--nfa-bell-size, 20px);
+}
+
+.navbar .dropdown-notifications .notifications-icon.nfa-bell.nfa-solid .notifications-seen,
+.navbar .dropdown-notifications .notifications-icon.nfa-bell.nfa-solid .notifications-unseen {
+	display: none !important;
+}
+
+/* ----------------------------------------------------------------- badge */
+
+.navbar .dropdown-notifications .notifications-icon.nfa-bell .nfa-badge {
+	display: none;
+	position: absolute;
+	top: -3px;
+	right: -6px;
+	min-width: 15px;
+	height: 15px;
+	padding: 0 4px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background-color: var(--red-500, #e03636);
+	color: #fff;
+	font-size: 9px;
+	font-weight: 600;
+	line-height: 15px;
+	text-align: center;
+	letter-spacing: 0;
+	pointer-events: none;
+	z-index: 2;
+	/* Separates the badge from the disc it overlaps, in either theme. */
+	box-shadow: 0 0 0 2px var(--navbar-bg, var(--fg-color, #fff));
+}
+
+/* Visibility is toggled by class rather than by jQuery show/hide, which would
+ * set `display: inline` and make the span ignore its width and height. */
+.navbar .dropdown-notifications .notifications-icon.nfa-bell .nfa-badge.nfa-badge-visible {
+	display: block;
+}
+
+[dir="rtl"] .navbar .dropdown-notifications .notifications-icon.nfa-bell .nfa-badge {
+	right: auto;
+	left: -6px;
+}
+
+/* ------------------------------------------------------------ animations */
+
+/*
+ * The moving part is the bell glyph, never the button. Animating the button
+ * would drag the count badge and the highlight disc along with it; the bell
+ * should move inside them.
+ *
+ * `> span:not(.nfa-badge)` catches this app's injected glyph and Frappe's own
+ * two icon spans in one selector, so it works in solid and outline mode alike.
+ *
+ * An animation adds .nfa-animate plus one .nfa-anim-* class. The iteration
+ * count comes from JS via --nfa-iterations: a whole number for a timed burst
+ * (so it always ends on a clean frame rather than being cut off mid-movement),
+ * or `infinite` when "animate continuously" is enabled.
+ */
+.nfa-bell.nfa-animate > span:not(.nfa-badge) {
+	animation-iteration-count: var(--nfa-iterations, 2);
+	animation-fill-mode: both;
+	animation-timing-function: ease-in-out;
+	/* Neutral by default; the animations that need a pivot set their own. */
+	transform-origin: 50% 50%;
+	will-change: transform;
+}
+
+/* Glow is the one animation that belongs to the button: it is a ring around
+ * the whole control, not a movement of the bell. */
+.nfa-bell.nfa-animate {
+	animation-iteration-count: var(--nfa-iterations, 2);
+	animation-fill-mode: both;
+	animation-timing-function: ease-out;
+}
+
+/*
+ * Swing: how a real bell moves. The pivot sits at the very top of the glyph,
+ * so the crown stays put and the body arcs left and right beneath it. This is
+ * a rotation, not a translation - translating would slide the whole bell
+ * sideways, crown included, which is what it must not do.
+ */
+.nfa-bell.nfa-anim-swing > span:not(.nfa-badge) {
+	animation-name: nfa-swing;
+	animation-duration: 1.2s;
+	transform-origin: 50% 0;
+}
+
+@keyframes nfa-swing {
+	0% { transform: rotate(0deg); }
+	25% { transform: rotate(-14deg); }
+	50% { transform: rotate(0deg); }
+	75% { transform: rotate(14deg); }
+	100% { transform: rotate(0deg); }
+}
+
+/* Slide: the whole glyph glides left and right, crown included. */
+.nfa-bell.nfa-anim-slide > span:not(.nfa-badge) {
+	animation-name: nfa-slide;
+	animation-duration: 1.2s;
+}
+
+@keyframes nfa-slide {
+	0% { transform: translateX(0); }
+	25% { transform: translateX(-3px); }
+	50% { transform: translateX(0); }
+	75% { transform: translateX(3px); }
+	100% { transform: translateX(0); }
+}
+
+/* Shake: a short wobble followed by a rest, so it reads as a bell ringing
+ * rather than a continuous vibration. */
+.nfa-bell.nfa-anim-shake > span:not(.nfa-badge) {
+	transform-origin: 50% 15%;
+	animation-name: nfa-shake;
+	animation-duration: 0.9s;
+}
+
+@keyframes nfa-shake {
+	0% { transform: rotate(0deg); }
+	4% { transform: rotate(11deg); }
+	10% { transform: rotate(-9deg); }
+	16% { transform: rotate(7deg); }
+	22% { transform: rotate(-5deg); }
+	28% { transform: rotate(3deg); }
+	34% { transform: rotate(-2deg); }
+	40% { transform: rotate(0deg); }
+	100% { transform: rotate(0deg); }
+}
+
+/* Bounce: a small vertical hop with a rest. */
+.nfa-bell.nfa-anim-bounce > span:not(.nfa-badge) {
+	animation-name: nfa-bounce;
+	animation-duration: 0.9s;
+}
+
+@keyframes nfa-bounce {
+	0% { transform: translateY(0); }
+	12% { transform: translateY(-5px); }
+	24% { transform: translateY(0); }
+	32% { transform: translateY(-3px); }
+	40% { transform: translateY(0); }
+	100% { transform: translateY(0); }
+}
+
+/* Pulse: a gentle scale, the least intrusive option. */
+.nfa-bell.nfa-anim-pulse > span:not(.nfa-badge) {
+	animation-name: nfa-pulse;
+	animation-duration: 1.2s;
+}
+
+@keyframes nfa-pulse {
+	0% { transform: scale(1); }
+	25% { transform: scale(1.18); }
+	50% { transform: scale(1); }
+	100% { transform: scale(1); }
+}
+
+/*
+ * Glow: an expanding ring, drawn with box-shadow rather than a pseudo-element.
+ * `::before` is already the pulsing highlight disc, and box-shadow always
+ * paints outside the border box so it cannot be hidden by the button's own
+ * background.
+ */
+.nfa-bell.nfa-anim-glow {
+	animation-name: nfa-glow;
+	animation-duration: 1.6s;
+}
+
+@keyframes nfa-glow {
+	0% { box-shadow: 0 0 0 0 rgba(224, 54, 54, 0.4); }
+	70% { box-shadow: 0 0 0 9px rgba(224, 54, 54, 0); }
+	100% { box-shadow: 0 0 0 0 rgba(224, 54, 54, 0); }
+}
+
+/* Shake and Glow: the ring on the button, the wobble on the bell. */
+.nfa-bell.nfa-anim-shake-glow {
+	animation-name: nfa-glow;
+	animation-duration: 1.6s;
+}
+
+.nfa-bell.nfa-anim-shake-glow > span:not(.nfa-badge) {
+	transform-origin: 50% 15%;
+	animation-name: nfa-shake-slow;
+	animation-duration: 1.6s;
+}
+
+@keyframes nfa-shake-slow {
+	0% { transform: rotate(0deg); }
+	3% { transform: rotate(10deg); }
+	7% { transform: rotate(-8deg); }
+	11% { transform: rotate(6deg); }
+	15% { transform: rotate(-4deg); }
+	19% { transform: rotate(2deg); }
+	23% { transform: rotate(0deg); }
+	100% { transform: rotate(0deg); }
+}
+
+/* ------------------------------------------------------- accessibility */
+
+/*
+ * Users who ask their OS for reduced motion get a colour/opacity fade instead
+ * of movement, so the bell still draws attention without any animation that
+ * could trigger motion sensitivity.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.nfa-bell.nfa-animate,
+	.nfa-bell.nfa-anim-glow,
+	.nfa-bell.nfa-anim-shake-glow {
+		animation-name: nfa-fade;
+		animation-duration: 1.6s;
+	}
+
+	/* No movement at all - the bell itself stays perfectly still. */
+	.nfa-bell.nfa-animate > span:not(.nfa-badge) {
+		animation: none;
+		transform: none;
+	}
+
+	@keyframes nfa-fade {
+		0% { opacity: 1; }
+		50% { opacity: 0.4; }
+		100% { opacity: 1; }
+	}
+
+	/* No expanding ripple; fall back to the plain resting disc at full strength. */
+	.nfa-bell.nfa-halo-pulse::before {
+		animation: none;
+		opacity: 0;
+	}
+
+	.navbar .dropdown-notifications .notifications-icon.nfa-bell.nfa-highlight.nfa-halo-pulse {
+		background-color: rgba(224, 54, 54, 0.14);
+		background-color: color-mix(in srgb, var(--red-500, #e03636) 14%, transparent);
+	}
+}

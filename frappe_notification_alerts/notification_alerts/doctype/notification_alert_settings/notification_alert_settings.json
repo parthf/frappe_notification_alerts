@@ -1,0 +1,332 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-08-31 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "sb_bell",
+  "bell_icon_style",
+  "bell_icon_size",
+  "enable_bell_animation",
+  "animation_type",
+  "animation_duration",
+  "cb_bell",
+  "continuous_animation",
+  "animation_interval",
+  "animate_only_when_visible",
+  "highlight_bell_background",
+  "highlight_style",
+  "always_colour_bell",
+  "sb_sound",
+  "enable_sound",
+  "sound_volume",
+  "sound_throttle_seconds",
+  "cb_sound",
+  "custom_sound_url",
+  "respect_user_mute",
+  "cross_tab_sound_dedupe",
+  "sb_login",
+  "enable_login_attention",
+  "login_attention_duration",
+  "cb_login",
+  "play_sound_on_login",
+  "sb_indicator",
+  "show_unread_count",
+  "max_count_display",
+  "cb_indicator",
+  "update_page_title",
+  "sb_advanced",
+  "refresh_interval",
+  "cb_advanced",
+  "debug_logging"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "description": "Master switch. When unchecked, this app does nothing and Frappe's stock notification behaviour is untouched.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable Enhanced Notification Alerts"
+  },
+  {
+   "fieldname": "sb_bell",
+   "fieldtype": "Section Break",
+   "label": "Bell Animation"
+  },
+  {
+   "default": "Solid",
+   "depends_on": "enabled",
+   "description": "Solid fills the whole bell with colour, using Frappe's own solid notification icon. Outline keeps Frappe's stock line icon. Falls back to Outline automatically if the solid icon is not in this Frappe build.",
+   "fieldname": "bell_icon_style",
+   "fieldtype": "Select",
+   "label": "Bell Icon Style",
+   "options": "Solid\nOutline"
+  },
+  {
+   "default": "20",
+   "depends_on": "eval:doc.enabled && doc.bell_icon_style == 'Solid'",
+   "description": "Height and width of the bell, in pixels. Frappe's stock bell is 16. Clamped to 12-32. The navbar does not reflow when the unread state changes, whatever the size.",
+   "fieldname": "bell_icon_size",
+   "fieldtype": "Int",
+   "label": "Bell Icon Size (px)",
+   "non_negative": 1
+  },
+  {
+   "default": "1",
+   "depends_on": "enabled",
+   "fieldname": "enable_bell_animation",
+   "fieldtype": "Check",
+   "label": "Enable Bell Animation"
+  },
+  {
+   "default": "Swing",
+   "depends_on": "eval:doc.enabled && doc.enable_bell_animation",
+   "fieldname": "animation_type",
+   "fieldtype": "Select",
+   "label": "Bell Animation Type",
+   "options": "Swing\nSlide\nShake\nBounce\nPulse\nGlow\nShake and Glow",
+   "description": "Swing pivots the bell at its crown so the body arcs left and right, the way a real bell moves. Slide glides the whole glyph sideways. Either way only the bell moves - the count badge and the highlight disc stay put."
+  },
+  {
+   "default": "2",
+   "depends_on": "eval:doc.enabled && doc.enable_bell_animation",
+   "description": "How long a single attention burst lasts, in seconds.",
+   "fieldname": "animation_duration",
+   "fieldtype": "Float",
+   "label": "Animation Duration (seconds)",
+   "precision": "1"
+  },
+  {
+   "fieldname": "cb_bell",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled && doc.enable_bell_animation",
+   "description": "Animate without stopping for as long as unread notifications exist, instead of running a short burst every few seconds. More attention-grabbing, but also more insistent - turn this off for the gentler periodic behaviour.",
+   "fieldname": "continuous_animation",
+   "fieldtype": "Check",
+   "label": "Shake Continuously While Unread"
+  },
+  {
+   "default": "20",
+   "depends_on": "eval:doc.enabled && doc.enable_bell_animation && !doc.continuous_animation",
+   "description": "Seconds between periodic attention bursts while unread notifications remain. Set to 0 to animate only once per new notification.",
+   "fieldname": "animation_interval",
+   "fieldtype": "Int",
+   "label": "Animation Interval (seconds)",
+   "non_negative": 1
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled && doc.enable_bell_animation",
+   "description": "Pause periodic animation while the browser tab is hidden, and resume when it becomes visible again.",
+   "fieldname": "animate_only_when_visible",
+   "fieldtype": "Check",
+   "label": "Animate Only When Tab Is Visible"
+  },
+  {
+   "default": "1",
+   "depends_on": "enabled",
+   "description": "Show a soft red disc behind the bell while unread notifications exist. The bell icon itself always turns red when unread.",
+   "fieldname": "highlight_bell_background",
+   "fieldtype": "Check",
+   "label": "Highlight Bell Background"
+  },
+  {
+   "default": "Pulsing",
+   "depends_on": "eval:doc.enabled && doc.highlight_bell_background",
+   "description": "Pulsing grows the disc from nothing out past the bell and fades it, over and over. Static keeps it at a constant size.",
+   "fieldname": "highlight_style",
+   "fieldtype": "Select",
+   "label": "Highlight Style",
+   "options": "Pulsing\nStatic"
+  },
+  {
+   "default": "1",
+   "depends_on": "enabled",
+   "description": "Keep the bell coloured even when there is nothing unread. With this off, the bell only turns red while unread notifications exist.",
+   "fieldname": "always_colour_bell",
+   "fieldtype": "Check",
+   "label": "Always Colour The Bell"
+  },
+  {
+   "fieldname": "sb_sound",
+   "fieldtype": "Section Break",
+   "label": "Notification Sound"
+  },
+  {
+   "default": "1",
+   "depends_on": "enabled",
+   "description": "Plays a single short sound when a new notification arrives in real time. Never played repeatedly for notifications that merely stay unread.",
+   "fieldname": "enable_sound",
+   "fieldtype": "Check",
+   "label": "Enable Notification Sound"
+  },
+  {
+   "default": "0.5",
+   "depends_on": "eval:doc.enabled && doc.enable_sound",
+   "description": "Between 0 and 1.",
+   "fieldname": "sound_volume",
+   "fieldtype": "Float",
+   "label": "Sound Volume",
+   "precision": "2"
+  },
+  {
+   "default": "3",
+   "depends_on": "eval:doc.enabled && doc.enable_sound",
+   "description": "Minimum seconds between two sounds. Protects against a burst of notifications arriving together.",
+   "fieldname": "sound_throttle_seconds",
+   "fieldtype": "Int",
+   "label": "Minimum Seconds Between Sounds",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cb_sound",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.enabled && doc.enable_sound",
+   "description": "Leave blank to use the bundled chime. Any browser-playable URL works, e.g. /assets/frappe/sounds/chime.mp3 or a File attachment URL.",
+   "fieldname": "custom_sound_url",
+   "fieldtype": "Data",
+   "label": "Custom Sound URL"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled && doc.enable_sound",
+   "description": "Stay silent for users who have enabled \"Mute Sounds\" in their own User settings.",
+   "fieldname": "respect_user_mute",
+   "fieldtype": "Check",
+   "label": "Respect User's Mute Sounds Setting"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled && doc.enable_sound",
+   "description": "With several Frappe tabs open in the same browser, only one tab plays the sound.",
+   "fieldname": "cross_tab_sound_dedupe",
+   "fieldtype": "Check",
+   "label": "Play Sound In Only One Tab"
+  },
+  {
+   "fieldname": "sb_login",
+   "fieldtype": "Section Break",
+   "label": "Login / Offline Attention"
+  },
+  {
+   "default": "1",
+   "depends_on": "enabled",
+   "description": "When the user loads the Desk and unread notifications already exist, run a longer attention burst so the bell is noticed immediately.",
+   "fieldname": "enable_login_attention",
+   "fieldtype": "Check",
+   "label": "Enable Login Attention Alert"
+  },
+  {
+   "default": "8",
+   "depends_on": "eval:doc.enabled && doc.enable_login_attention",
+   "fieldname": "login_attention_duration",
+   "fieldtype": "Int",
+   "label": "Login Attention Duration (seconds)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cb_login",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.enabled && doc.enable_login_attention",
+   "description": "Off by default. Browsers block audio until the user interacts with the page, so this sound is played on the user's first interaction rather than instantly.",
+   "fieldname": "play_sound_on_login",
+   "fieldtype": "Check",
+   "label": "Play One Attention Sound On Login"
+  },
+  {
+   "fieldname": "sb_indicator",
+   "fieldtype": "Section Break",
+   "label": "Unread Indicator"
+  },
+  {
+   "default": "1",
+   "depends_on": "enabled",
+   "description": "Show the number of unread notifications as a badge on the bell.",
+   "fieldname": "show_unread_count",
+   "fieldtype": "Check",
+   "label": "Show Unread Count Badge"
+  },
+  {
+   "default": "99",
+   "depends_on": "eval:doc.enabled && doc.show_unread_count",
+   "description": "Counts above this are shown as e.g. 99+.",
+   "fieldname": "max_count_display",
+   "fieldtype": "Int",
+   "label": "Maximum Count To Display",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cb_indicator",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "depends_on": "enabled",
+   "description": "Prefix the browser tab title with (n) while unread notifications exist.",
+   "fieldname": "update_page_title",
+   "fieldtype": "Check",
+   "label": "Show Unread Count In Browser Tab Title"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_advanced",
+   "fieldtype": "Section Break",
+   "label": "Advanced"
+  },
+  {
+   "default": "180",
+   "depends_on": "enabled",
+   "description": "Safety-net poll of the unread count, in seconds, performed only while the tab is visible. Real-time events and window focus already keep the count fresh; set to 0 to disable polling entirely.",
+   "fieldname": "refresh_interval",
+   "fieldtype": "Int",
+   "label": "Background Refresh Interval (seconds)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "cb_advanced",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "depends_on": "enabled",
+   "description": "Log this app's decisions to the browser console. Useful when diagnosing why a sound or animation did or did not fire.",
+   "fieldname": "debug_logging",
+   "fieldtype": "Check",
+   "label": "Enable Debug Logging In Browser Console"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-08-31 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Notification Alerts",
+ "name": "Notification Alert Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

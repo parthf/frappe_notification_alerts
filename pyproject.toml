@@ -1,0 +1,51 @@
+[project]
+name = "frappe_notification_alerts"
+authors = [
+    { name = "Parth Fadadu", email = "parth510f@gmail.com" },
+]
+description = "Enhanced, attention-grabbing notification alerts (animated bell + sound) for the standard Frappe notification system."
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = [
+    # "frappe~=15.0.0" # Installed and managed by bench.
+]
+
+[project.urls]
+Homepage = "https://github.com/parthf/frappe_notification_alerts"
+Repository = "https://github.com/parthf/frappe_notification_alerts.git"
+Issues = "https://github.com/parthf/frappe_notification_alerts/issues"
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.dev-dependencies]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "UP", "B", "RUF"]
+ignore = [
+    "B017",
+    "B018",
+    "B023",
+    "B904",
+    "E101",
+    "E402",
+    "E501",
+    "E741",
+    "F401",
+    "F403",
+    "F405",
+    "F722",
+    "W191",
+]
+typing-modules = ["frappe.types.DF"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "tab"
+docstring-code-format = true
