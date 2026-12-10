@@ -70,10 +70,11 @@ def enqueue(*, user, doctype, name, event, title, message, notification_id):
 		return False
 	if not user or user == "Guest" or not frappe.db.exists(SUBSCRIPTION, {"user": user}):
 		return False
+	# Frappe reserves `event` for queue metadata. Pass `event_key` to the worker.
 	frappe.enqueue(
 		"frappe_notification_alerts.web_push.deliver", queue="short",
 		enqueue_after_commit=True, user_id=user, document_type=doctype, document_name=name,
-		event=event, title=title, message=message, notification_id=notification_id,
+		event_key=event, title=title, message=message, notification_id=notification_id,
 	)
 	return True
 
@@ -224,10 +225,10 @@ def _payload(config, rules, doctype, name, title, message, notification_id):
 	}
 
 
-def deliver(*, user_id, document_type, document_name, event, title, message, notification_id, test=False):
+def deliver(*, user_id, document_type, document_name, event_key, title, message, notification_id, test=False):
 	"""Runs after commit. Recheck current policy, access and active subscriptions."""
 	config = settings()
-	allowed, rules = rule_for(config, document_type, event)
+	allowed, rules = rule_for(config, document_type, event_key)
 	if not _active(config) or (not test and not allowed) or not can_receive(user_id, document_type, document_name):
 		return
 	private = config.get_password("vapid_private_key", raise_exception=False)
@@ -288,7 +289,7 @@ def send_test():
 		frappe.throw(_("Wait a minute before sending another test."))
 	frappe.enqueue(
 		"frappe_notification_alerts.web_push.deliver", queue="short", enqueue_after_commit=True,
-		user_id=user, document_type=None, document_name=None, event="notification_alerts.test",
+		user_id=user, document_type=None, document_name=None, event_key="notification_alerts.test",
 		title="", message="", notification_id=uuid4().hex, test=True,
 	)
 	return {"status": "queued_after_commit"}

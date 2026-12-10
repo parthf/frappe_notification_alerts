@@ -1,6 +1,7 @@
 """Run with python -m unittest discover -s tests (no Frappe site needed)."""
 
 import importlib
+import inspect
 import sys
 import types
 import unittest
@@ -141,7 +142,7 @@ class Notifications(unittest.TestCase):
 
 	def test_worker_rechecks_policy_and_read_permission(self):
 		values = dict(user_id="staff@example.com", document_type="Purchase Order", document_name="PO-1",
-					  event="a.event", title="Secret", message="", notification_id="x")
+					  event_key="a.event", title="Secret", message="", notification_id="x")
 		frappe.get_cached_doc.return_value = config(enabled=0)
 		web_push.deliver(**values)
 		frappe.has_permission.assert_not_called()
@@ -149,3 +150,30 @@ class Notifications(unittest.TestCase):
 		frappe.has_permission.return_value = False
 		web_push.deliver(**values)
 		frappe.has_permission.assert_called_once()
+
+
+	def test_normal_and_test_jobs_forward_event_key_to_worker(self):
+		def capture_enqueue(method, *, queue, enqueue_after_commit, event=None, **kwargs):
+			# Frappe v15 passes only kwargs to the target; 'event' is RQ metadata.
+			self.assertIsNone(event)
+			self.assertTrue(enqueue_after_commit)
+			self.assertEqual(method, "frappe_notification_alerts.web_push.deliver")
+			return inspect.signature(web_push.deliver).bind(**kwargs).arguments
+
+		captured = []
+
+		def enqueue(*args, **kwargs):
+			captured.append(capture_enqueue(*args, **kwargs))
+
+		with (
+			patch.object(frappe, "enqueue", side_effect=enqueue),
+			patch.object(frappe, "session", types.SimpleNamespace(user="approver@example.com"), create=True),
+			patch.object(frappe, "cache", MagicMock(), create=True),
+			patch.object(frappe, "only_for", MagicMock(), create=True),
+		):
+			self.call_api(channels=("push",))
+			self.assertEqual(web_push.send_test(), {"status": "queued_after_commit"})
+
+		self.assertEqual(captured[0]["event_key"], "my_app.purchase.approval")
+		self.assertEqual(captured[1]["event_key"], "notification_alerts.test")
+		self.assertTrue(captured[1]["test"])
