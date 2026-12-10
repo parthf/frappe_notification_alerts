@@ -21,9 +21,16 @@ frappe.has_permission = MagicMock()
 frappe.DoesNotExistError = type("DoesNotExistError", (Exception,), {})
 utils = types.ModuleType("frappe.utils")
 utils.cint = lambda value: int(value or 0)
-with patch.dict(sys.modules, {"frappe": frappe, "frappe.utils": utils}):
+for helper in ("add_to_date", "get_datetime", "get_url", "now_datetime"):
+	setattr(utils, helper, MagicMock(name=helper))
+rate_limiter = types.ModuleType("frappe.rate_limiter")
+rate_limiter.rate_limit = lambda **kwargs: lambda function: function
+frappe.rate_limiter = rate_limiter
+frappe.defaults = MagicMock()
+with patch.dict(sys.modules, {"frappe": frappe, "frappe.utils": utils, "frappe.rate_limiter": rate_limiter}):
 	web_push = importlib.import_module("frappe_notification_alerts.web_push")
 	delivery = importlib.import_module("frappe_notification_alerts.delivery")
+	desktop = importlib.import_module("frappe_notification_alerts.desktop")
 
 
 def rule(target, mode, doctype=None, event=None, title=None):
@@ -64,7 +71,8 @@ class Notifications(unittest.TestCase):
 		# Simulate the hook being called by Frappe during insert.
 		log.insert.side_effect = lambda **kwargs: delivery.from_notification_log(log)
 		result = self.call_api()
-		self.assertEqual(result, {"id": log.name, "desk": "created", "push": "queued_after_commit"})
+		self.assertEqual(result, {"id": log.name, "desk": "created", "push": "queued_after_commit",
+								  "desktop": "not_requested"})
 		frappe.enqueue.assert_called_once()
 		self.assertTrue(frappe.enqueue.call_args.kwargs["enqueue_after_commit"])
 		self.assertEqual(frappe.enqueue.call_args.kwargs["user_id"], "approver@example.com")
@@ -82,12 +90,13 @@ class Notifications(unittest.TestCase):
 	def test_permission_denied_skips_both_channels(self):
 		frappe.has_permission.return_value = False
 		result = self.call_api(reference=("Purchase Order", "PO-1"))
-		self.assertEqual(result, {"id": None, "desk": "skipped", "push": "skipped"})
+		self.assertEqual(result, {"id": None, "desk": "skipped", "push": "skipped", "desktop": "not_requested"})
 		frappe.enqueue.assert_not_called()
 
 	def test_no_subscription_does_not_enqueue(self):
 		frappe.db.exists.return_value = False
-		self.assertEqual(self.call_api(channels=("push",)), {"id": None, "desk": "not_requested", "push": "skipped"})
+		self.assertEqual(self.call_api(channels=("push",)), {"id": None, "desk": "not_requested", "push": "skipped",
+														"desktop": "not_requested"})
 		frappe.get_doc.assert_not_called()
 
 	def test_bad_event_and_channel_fail_before_side_effects(self):

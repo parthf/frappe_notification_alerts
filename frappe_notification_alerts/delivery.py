@@ -5,13 +5,15 @@ from uuid import uuid4
 
 import frappe
 
-from frappe_notification_alerts import web_push
+from frappe_notification_alerts import desktop, web_push
+
+CHANNELS = {"desk", "push", "desktop"}
 
 
 def notify(*, user, title, message="", reference=None, event, channels=("desk", "push")):
 	event = web_push.validate_event(event)
-	if not isinstance(channels, (tuple, list)) or not channels or set(channels) - {"desk", "push"}:
-		raise ValueError("channels must contain desk, push, or both")
+	if not isinstance(channels, (tuple, list)) or not channels or set(channels) - CHANNELS:
+		raise ValueError("channels must contain desk, push, desktop, or a combination")
 	if not isinstance(user, str) or not user or user == "Guest":
 		raise ValueError("user must be an enabled Frappe user")
 	if not isinstance(title, str) or not title.strip() or not isinstance(message, str):
@@ -27,7 +29,7 @@ def notify(*, user, title, message="", reference=None, event, channels=("desk", 
 			raise ValueError("reference must be (doctype, name)")
 		doctype, name = reference
 
-	result = {"id": None, "desk": "not_requested", "push": "not_requested"}
+	result = {"id": None, "desk": "not_requested", "push": "not_requested", "desktop": "not_requested"}
 	if not web_push.can_receive(user, doctype, name):
 		for channel in channels:
 			result[channel] = "skipped"
@@ -46,14 +48,64 @@ def notify(*, user, title, message="", reference=None, event, channels=("desk", 
 		notification_id = log.name
 		result["desk"] = "created"
 
+	pushed, recorded = fan_out(
+		user=user, doctype=doctype, name=name, event=event, title=title, message=message,
+		notification_id=notification_id, push="push" in channels, to_desktop="desktop" in channels,
+	)
 	if "push" in channels:
-		result["push"] = "queued_after_commit" if web_push.enqueue(
-			user=user, doctype=doctype, name=name, event=event,
-			title=title, message=message, notification_id=notification_id,
-		) else "skipped"
-	if result["desk"] == "created" or result["push"] == "queued_after_commit":
+		result["push"] = "queued_after_commit" if pushed else "skipped"
+	if "desktop" in channels:
+		result["desktop"] = "queued" if recorded else "skipped"
+	if result["desk"] == "created" or pushed or recorded:
 		result["id"] = notification_id
 	return result
+
+
+def fan_out(*, user, doctype, name, event, title, message, notification_id, push=True, to_desktop=True):
+	"""Send to Browser Push and/or Desktop, honouring the user's single-pop-up choice.
+
+	Desktop (default): if the desktop feed takes it, Browser Push is not sent.
+	Browser: Browser Push is sent; the desktop copy is inbox-only when push was queued.
+	Both: both pop up.
+	Returns (push_queued, desktop_recorded).
+	"""
+	args = dict(user=user, doctype=doctype, name=name, event=event, title=title,
+				message=message, notification_id=notification_id)
+	choice = _safe(lambda: desktop.popup_channel(user), "Desktop") if push and to_desktop else "Both"
+	pushed = recorded = False
+	if choice == "Browser":
+		if push:
+			pushed = web_push.enqueue(**args)
+		if to_desktop:
+			recorded = _record_desktop(popup=not pushed, **args)
+	else:
+		if to_desktop:
+			recorded = _record_desktop(popup=True, **args)
+		if push and not (choice == "Desktop" and recorded):
+			pushed = web_push.enqueue(**args)
+	return bool(pushed), bool(recorded)
+
+
+def _record_desktop(**kwargs):
+	"""Desktop must never veto the Notification Log or business transaction it rides on."""
+	savepoint = "nfa_desktop"
+	try:
+		frappe.db.savepoint(savepoint)
+		return desktop.record(**kwargs)
+	except Exception:
+		try:
+			frappe.db.rollback(save_point=savepoint)
+		except Exception:
+			pass
+		frappe.logger("frappe_notification_alerts").warning("Could not record a desktop alert", exc_info=True)
+		return False
+
+
+def _safe(fn, default):
+	try:
+		return fn()
+	except Exception:
+		return default
 
 
 def from_notification_log(doc):
@@ -66,11 +118,11 @@ def from_notification_log(doc):
 
 		# Native subjects can contain HTML; do not use arbitrary native links or bodies.
 		title = strip_html(doc.get("title") or doc.get("subject") or "")[:160]
-		web_push.enqueue(
+		fan_out(
 			user=doc.for_user, doctype=doc.get("document_type"), name=doc.get("document_name"),
 			event=f"frappe.notification.{notification_type}", title=title, message="",
 			notification_id=doc.name,
 		)
 	except Exception:
 		# Push must never veto another app's Notification Log insert.
-		frappe.logger("frappe_notification_alerts").warning("Could not schedule Web Push for a Desk notification")
+		frappe.logger("frappe_notification_alerts").warning("Could not schedule notifications for a Desk alert")

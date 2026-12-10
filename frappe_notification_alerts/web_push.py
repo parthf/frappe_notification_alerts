@@ -206,13 +206,18 @@ def generate_keys():
 	return {"public_key": config.vapid_public_key}
 
 
-def _payload(config, rules, doctype, name, title, message, notification_id):
-	url = "/app"
+def record_url(doctype, name):
+	"""Site-relative Desk URL for a record, or /app when there is none or it looks unsafe."""
 	if doctype and name:
 		slug = frappe.scrub(doctype).replace("_", "-")
 		# Reject path navigation and special segments even if a malformed name slips in.
 		if re.fullmatch(r"[a-z0-9-]+", slug) and name not in (".", ".."):
-			url = f"/app/{slug}/{quote(name, safe='')}"
+			return f"/app/{slug}/{quote(name, safe='')}"
+	return "/app"
+
+
+def _payload(config, rules, doctype, name, title, message, notification_id):
+	url = record_url(doctype, name)
 	if cint(config.show_details):
 		title = next((row.title_override for row in rules if row.title_override), None) or title
 		message = next((row.message_override for row in rules if row.message_override), None) or message

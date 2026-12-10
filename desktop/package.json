@@ -1,0 +1,15 @@
+{
+  "name": "notification-alerts-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Desktop companion for frappe_notification_alerts: native ERPNext notifications with the browser closed.",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon ../frappe_notification_alerts/public/push/icon-512.png -o src-tauri/icons && rm -rf src-tauri/icons/android src-tauri/icons/ios"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

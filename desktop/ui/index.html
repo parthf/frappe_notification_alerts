@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notification Alerts</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Notification Alerts</h1>
+    <p id="status" role="status" class="status">Loading…</p>
+  </header>
+
+  <!-- Shown when a pairing link arrives: the person confirms the site. -->
+  <section id="confirm" class="card" hidden>
+    <h2>Connect this computer?</h2>
+    <p>ERPNext at <strong id="confirm-site"></strong> wants to send notifications to this computer.</p>
+    <p class="muted">Only continue if you just clicked <em>Connect this computer</em> in ERPNext.</p>
+    <div class="row">
+      <button id="confirm-yes" class="primary">Connect</button>
+      <button id="confirm-no">Cancel</button>
+    </div>
+  </section>
+
+  <section id="setup" class="card" hidden>
+    <h2>Connect to ERPNext</h2>
+    <ol>
+      <li>In ERPNext, open <strong>Desktop Notifications</strong>.</li>
+      <li>Click <strong>Connect this computer</strong>.</li>
+    </ol>
+    <p class="muted">This app opens and asks you to confirm. Nothing to copy.</p>
+    <details id="manual">
+      <summary>Enter code instead</summary>
+      <form id="manual-form">
+        <label>Site address <input id="manual-site" placeholder="erp.example.com" autocomplete="url" required></label>
+        <label>Code <input id="manual-code" placeholder="ABCD-EFGH" autocomplete="off" required maxlength="12"></label>
+        <button class="primary" type="submit">Connect</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="connected" hidden>
+    <div class="card account">
+      <div>
+        <div id="account-name" class="strong"></div>
+        <div id="account-site" class="muted"></div>
+      </div>
+      <button id="check">Check now</button>
+    </div>
+
+    <div id="autostart-offer" class="card" hidden>
+      <p>Start Notification Alerts when you log in, so you never miss an alert?</p>
+      <div class="row">
+        <button id="autostart-yes" class="primary">Yes, start at login</button>
+        <button id="autostart-no">Not now</button>
+      </div>
+    </div>
+
+    <h2 class="inbox-title">Recent alerts</h2>
+    <ul id="inbox" class="inbox"></ul>
+    <p id="inbox-empty" class="muted" hidden>No alerts yet. New ERPNext alerts will appear here and as pop-ups.</p>
+  </section>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <footer>
+    <label id="autostart-row" hidden><input type="checkbox" id="autostart"> Start at login</label>
+    <span class="spacer"></span>
+    <button id="disconnect" class="link" hidden>Disconnect</button>
+    <button id="quit" class="link">Quit</button>
+  </footer>
+  <p class="muted small center">Closing this window keeps alerts running in the background. <span id="version"></span></p>
+
+  <script src="app.js"></script>
+</body>
+</html>

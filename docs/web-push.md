@@ -17,8 +17,8 @@ notify(
 
 - `user` is the exact enabled Frappe User ID. A recipient without read permission on the supplied reference is skipped. Always derive the recipient from trusted workflow data, not client-provided input.
 - `event` is a stable, lowercase, namespaced key. Add an Event rule in Desk using that same key. Integrators don't have to register a new DocType or write to this app to add an event.
-- `reference` is optional; without one the push opens Desk. Titles and messages are plain text. Use `("desk",)` or `("push",)` to request a single channel. Calling with both does not schedule push twice.
-- The result has `id`, `desk`, and `push` keys. Desk can be `created`; Push can be `queued_after_commit`; both can be `skipped` or `not_requested`. These results do not confirm device delivery. The caller owns the transaction. Don't commit inside document hooks.
+- `reference` is optional; without one the push opens Desk. Titles and messages are plain text. Use `("desk",)` or `("push",)` to request a single channel, and add `"desktop"` for the [desktop companion](desktop.md). Calling with several channels does not schedule any of them twice.
+- The result has `id`, `desk`, `push` and `desktop` keys. Desk can be `created`; Push can be `queued_after_commit`; Desktop can be `queued`; all can be `skipped` or `not_requested`. These results do not confirm device delivery. The caller owns the transaction. Don't commit inside document hooks.
 - Call once per business transition (for example, use `doc.has_value_changed("workflow_state")`). Repeated calls are separate notifications. Click-through requires ordinary ERPNext login and permissions.
 - From JavaScript, call your own whitelisted business action. Authorize it, resolve the recipients on the server, and call `notify()` there. Do not expose the sender as a generic endpoint. Day-to-day manual alerts can use an ERPNext **Notification** with the **System Notification** channel.
 

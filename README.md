@@ -12,6 +12,7 @@ any other installed app — without knowing anything about them.
 No Frappe core file is modified.
 
 Optional: [Enable browser Web Push or call the public notification API](docs/web-push.md).
+Optional: [Desktop notifications with the browser closed](docs/desktop.md) via a small companion app.
 
 ---
 
