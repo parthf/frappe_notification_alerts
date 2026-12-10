@@ -1,0 +1,97 @@
+{
+ "doctype": "DocType",
+ "module": "Notification Alerts",
+ "name": "Web Push Settings",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "delivery_mode",
+  "contact",
+  "vapid_public_key",
+  "vapid_private_key",
+  "rules",
+  "appearance",
+  "default_title",
+  "default_message",
+  "show_details",
+  "icon"
+ ],
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable Browser Push",
+   "default": "0"
+  },
+  {
+   "fieldname": "delivery_mode",
+   "fieldtype": "Select",
+   "label": "Default Delivery",
+   "options": "Only enabled rules\nAll notifications",
+   "default": "Only enabled rules",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contact",
+   "fieldtype": "Data",
+   "label": "VAPID Contact",
+   "description": "Use mailto:admin@example.com with an address you monitor."
+  },
+  {
+   "fieldname": "vapid_public_key",
+   "fieldtype": "Data",
+   "label": "Public Key",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vapid_private_key",
+   "fieldtype": "Password",
+   "label": "Private Key",
+   "hidden": 1
+  },
+  {
+   "fieldname": "rules",
+   "fieldtype": "Table",
+   "label": "Delivery Rules",
+   "options": "Web Push Rule"
+  },
+  {
+   "fieldname": "appearance",
+   "fieldtype": "Section Break",
+   "label": "Appearance and Privacy"
+  },
+  {
+   "fieldname": "default_title",
+   "fieldtype": "Data",
+   "label": "Default Title",
+   "default": "ERPNext"
+  },
+  {
+   "fieldname": "default_message",
+   "fieldtype": "Small Text",
+   "label": "Default Message",
+   "default": "You have a new notification."
+  },
+  {
+   "fieldname": "show_details",
+   "fieldtype": "Check",
+   "label": "Show Notification Details on Lock Screens",
+   "default": "0",
+   "description": "Off uses generic defaults. On allows event messages and rule overrides."
+  },
+  {
+   "fieldname": "icon",
+   "fieldtype": "Attach Image",
+   "label": "Notification Icon",
+   "description": "Optional public site image. OS notification styling is controlled by the device."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1
+  }
+ ],
+ "issingle": 1
+}
