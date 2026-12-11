@@ -61,6 +61,9 @@
   "push_icon",
   "tab_desktop",
   "desktop_intro",
+  "sb_desktop_my_computer",
+  "desktop_my_computer",
+  "sb_desktop_settings",
   "desktop_enabled",
   "desktop_delivery_mode",
   "sb_desktop_rules",
@@ -445,7 +448,22 @@
   {
    "fieldname": "desktop_intro",
    "fieldtype": "HTML",
-   "options": "<p class='text-muted'>Native Windows, macOS and Ubuntu notifications from the companion app, even with the browser closed. Staff connect their computer from <a href='/app/desktop-notifications'>Desktop Notifications</a>.</p>"
+   "options": "<p class='text-muted'>Native Windows, macOS and Ubuntu notifications from the companion app, even with the browser closed. Staff without access to this form connect from <a href='/app/desktop-notifications'>Desktop Notifications</a>.</p>"
+  },
+  {
+   "fieldname": "sb_desktop_my_computer",
+   "fieldtype": "Section Break",
+   "label": "This Computer"
+  },
+  {
+   "fieldname": "desktop_my_computer",
+   "fieldtype": "HTML",
+   "label": "This Computer"
+  },
+  {
+   "fieldname": "sb_desktop_settings",
+   "fieldtype": "Section Break",
+   "label": "Site Settings"
   },
   {
    "fieldname": "desktop_enabled",

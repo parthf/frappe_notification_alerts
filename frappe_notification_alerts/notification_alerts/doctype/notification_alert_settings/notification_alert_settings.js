@@ -13,8 +13,29 @@ frappe.ui.form.on("Notification Alert Settings", {
 		add_bell_buttons(frm);
 		add_push_buttons(frm);
 		add_desktop_buttons(frm);
+		mount_this_computer(frm);
+	},
+	desktop_enabled(frm) {
+		// The panel reads the saved setting; refresh it once the switch is saved.
+		frm.nfa_desktop_dirty = true;
+	},
+	after_save(frm) {
+		if (frm.nfa_desktop_dirty) mount_this_computer(frm);
+		frm.nfa_desktop_dirty = false;
 	},
 });
+
+// Download + "Connect this computer" + my connected computers, the same panel staff see on
+// the Desktop Notifications page.
+function mount_this_computer(frm) {
+	const wrapper = frm.fields_dict.desktop_my_computer?.$wrapper;
+	if (!wrapper) return;
+	frm.nfa_stop_pairing?.();
+	const version = frappe.boot.versions?.frappe_notification_alerts || "";
+	frappe.require(`/assets/frappe_notification_alerts/js/desktop_connect.js?v=${version}`, () => {
+		frm.nfa_stop_pairing = frappe.nfa_desktop.mount(wrapper, {in_settings: true});
+	});
+}
 
 function add_bell_buttons(frm) {
 	frm.add_custom_button(__("Preview Alert"), () => {

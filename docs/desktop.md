@@ -30,7 +30,7 @@ Or set it up by hand:
 
 ## Staff setup
 
-1. In ERPNext, open **Desktop Notifications** (`/app/desktop-notifications`). Click **Download for my OS** and install.
+1. In ERPNext, open **Desktop Notifications** (`/app/desktop-notifications`). System Managers also find the same panel under **Notification Alert Settings → Desktop App → This Computer**. Click **Download for my OS** and install.
 2. Open the app once, then click **Connect this computer** in ERPNext. The app opens and asks *Connect this computer to <site>?* Click **Connect**.
 3. A *connected* notification confirms it works. The app then offers **Start at login**.
 
