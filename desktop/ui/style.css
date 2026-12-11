@@ -8,6 +8,8 @@
   :root { --bg: #17181a; --card: #222326; --text: #e8e8ea; --muted: #9ca3af; --border: #34363a; }
 }
 * { box-sizing: border-box; }
+/* Author display rules (e.g. footer label { display: flex }) must not override the hidden attribute. */
+[hidden] { display: none !important; }
 body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
 h1 { font-size: 18px; margin: 0; }
 h2 { font-size: 15px; margin: 0 0 8px; }
