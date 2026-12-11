@@ -31,8 +31,8 @@ function mount_this_computer(frm) {
 	const wrapper = frm.fields_dict.desktop_my_computer?.$wrapper;
 	if (!wrapper) return;
 	frm.nfa_stop_pairing?.();
-	const version = frappe.boot.versions?.frappe_notification_alerts || "";
-	frappe.require(`/assets/frappe_notification_alerts/js/desktop_connect.js?v=${version}`, () => {
+	// No ?v= here: frappe.require reads the file type from the URL's end and adds its own version.
+	frappe.require("/assets/frappe_notification_alerts/js/desktop_connect.js", () => {
 		frm.nfa_stop_pairing = frappe.nfa_desktop.mount(wrapper, {in_settings: true});
 	});
 }
