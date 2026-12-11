@@ -439,7 +439,38 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
     Ok(())
 }
 
+/// When started from a terminal inside a Snap app (e.g. VS Code installed as a Snap), the
+/// environment points GTK at that Snap's own GTK modules and settings schemas. They don't
+/// match the host desktop and crash GTK at startup (seen on Ubuntu 26.04: "Settings schema
+/// ... does not contain a key named 'antialiasing'"). This app is not a Snap, so restore the
+/// host's values. Must run before GTK initialises, while the process is single-threaded.
+#[cfg(target_os = "linux")]
+fn drop_inherited_snap_environment() {
+    use std::env;
+    let Ok(snap_name) = env::var("SNAP_NAME") else { return };
+    if snap_name == env!("CARGO_PKG_NAME") {
+        return;
+    }
+    for name in [
+        "GSETTINGS_SCHEMA_DIR", "GTK_PATH", "GTK_EXE_PREFIX", "GTK_IM_MODULE_FILE", "GIO_MODULE_DIR",
+        "GDK_PIXBUF_MODULE_FILE", "GDK_PIXBUF_MODULEDIR", "LOCPATH",
+    ] {
+        env::remove_var(name);
+    }
+    // Snaps keep the host's originals under *_VSCODE_SNAP_ORIG (or similar *_SNAP_ORIG names).
+    for name in ["XDG_DATA_DIRS", "XDG_CONFIG_DIRS"] {
+        let original = env::vars().find(|(key, _)| key.starts_with(name) && key.ends_with("_SNAP_ORIG"));
+        match original {
+            Some((_, value)) if !value.is_empty() => env::set_var(name, value),
+            _ => env::remove_var(name),
+        }
+    }
+}
+
 fn main() {
+    #[cfg(target_os = "linux")]
+    drop_inherited_snap_environment();
+
     let mut builder = tauri::Builder::default();
     // Must be first: a second launch (or a pairing link) is handed to the running app.
     builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {

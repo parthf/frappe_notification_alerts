@@ -87,7 +87,7 @@ impl Feed {
                 self.inbox.push_back(InboxItem::from(alert));
             }
         }
-        self.inbox.make_contiguous().sort_by(|a, b| b.id.cmp(&a.id));
+        self.inbox.make_contiguous().sort_by_key(|item| std::cmp::Reverse(item.id));
         self.inbox.truncate(INBOX_LIMIT);
     }
 }

@@ -14,8 +14,8 @@ const METHOD_PREFIX: &str = "/api/method/frappe_notification_alerts.desktop.";
 pub enum ApiError {
     /// 401/403: the token was revoked, the user disabled, or the pairing code is invalid.
     Unauthorized(String),
-    /// The server answered with an error.
-    Http(u16, String),
+    /// The server answered with an error (message is already user-facing).
+    Http(String),
     /// No answer: offline, DNS, TLS, timeout.
     Network(String),
 }
@@ -23,7 +23,7 @@ pub enum ApiError {
 impl ApiError {
     pub fn message(&self) -> String {
         match self {
-            ApiError::Unauthorized(m) | ApiError::Http(_, m) | ApiError::Network(m) => m.clone(),
+            ApiError::Unauthorized(m) | ApiError::Http(m) | ApiError::Network(m) => m.clone(),
         }
     }
 }
@@ -133,11 +133,10 @@ impl Api {
         if status.is_success() {
             return serde_json::from_str::<Envelope<T>>(&body)
                 .map(|envelope| envelope.message)
-                .map_err(|_| ApiError::Http(status.as_u16(), "The site did not answer like an ERPNext site with Notification Alerts installed.".into()));
+                .map_err(|_| ApiError::Http("The site did not answer like an ERPNext site with Notification Alerts installed.".into()));
         }
         if status.is_redirection() {
             return Err(ApiError::Http(
-                status.as_u16(),
                 "The site redirected the request. Use its final https:// address.".into(),
             ));
         }
@@ -148,7 +147,7 @@ impl Api {
         });
         match status.as_u16() {
             401 | 403 => Err(ApiError::Unauthorized(message)),
-            code => Err(ApiError::Http(code, message)),
+            _ => Err(ApiError::Http(message)),
         }
     }
 
