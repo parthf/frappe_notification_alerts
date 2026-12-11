@@ -6,6 +6,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "tab_bell",
   "enabled",
   "sb_bell",
   "bell_icon_style",
@@ -41,9 +42,52 @@
   "sb_advanced",
   "refresh_interval",
   "cb_advanced",
-  "debug_logging"
+  "debug_logging",
+  "tab_push",
+  "push_intro",
+  "push_enabled",
+  "push_delivery_mode",
+  "cb_push",
+  "push_contact",
+  "push_vapid_public_key",
+  "push_vapid_private_key",
+  "sb_push_rules",
+  "push_rules",
+  "sb_push_privacy",
+  "push_default_title",
+  "push_default_message",
+  "cb_push_privacy",
+  "push_show_details",
+  "push_icon",
+  "tab_desktop",
+  "desktop_intro",
+  "sb_desktop_my_computer",
+  "desktop_my_computer",
+  "sb_desktop_settings",
+  "desktop_enabled",
+  "desktop_delivery_mode",
+  "sb_desktop_rules",
+  "desktop_rules",
+  "sb_desktop_privacy",
+  "desktop_default_title",
+  "desktop_default_message",
+  "cb_desktop_privacy",
+  "desktop_show_details",
+  "sb_desktop_downloads",
+  "desktop_linux_download_url",
+  "desktop_windows_download_url",
+  "desktop_macos_download_url",
+  "sb_desktop_advanced",
+  "desktop_poll_seconds",
+  "cb_desktop_advanced",
+  "desktop_retention_days"
  ],
  "fields": [
+  {
+   "fieldname": "tab_bell",
+   "fieldtype": "Tab Break",
+   "label": "Bell & Sound"
+  },
   {
    "default": "1",
    "description": "Master switch. When unchecked, this app does nothing and Frappe's stock notification behaviour is untouched.",
@@ -304,6 +348,225 @@
    "fieldname": "debug_logging",
    "fieldtype": "Check",
    "label": "Enable Debug Logging In Browser Console"
+  },
+  {
+   "fieldname": "tab_push",
+   "fieldtype": "Tab Break",
+   "label": "Browser Push"
+  },
+  {
+   "fieldname": "push_intro",
+   "fieldtype": "HTML",
+   "options": "<p class='text-muted'>Pop-ups from Chrome, Edge, Firefox and Safari, including phones (iPhone: add ERPNext to the Home Screen first). Needs the browser running. On work computers prefer the Desktop App tab.</p>"
+  },
+  {
+   "fieldname": "push_enabled",
+   "fieldtype": "Check",
+   "label": "Enable Browser Push",
+   "default": "0"
+  },
+  {
+   "fieldname": "push_delivery_mode",
+   "fieldtype": "Select",
+   "label": "Default Delivery",
+   "options": "Only enabled rules\nAll notifications",
+   "default": "Only enabled rules"
+  },
+  {
+   "fieldname": "cb_push",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "push_contact",
+   "fieldtype": "Data",
+   "label": "VAPID Contact",
+   "description": "Use mailto:admin@example.com with an address you monitor."
+  },
+  {
+   "fieldname": "push_vapid_public_key",
+   "fieldtype": "Data",
+   "label": "Public Key",
+   "read_only": 1
+  },
+  {
+   "fieldname": "push_vapid_private_key",
+   "fieldtype": "Password",
+   "label": "Private Key",
+   "hidden": 1
+  },
+  {
+   "fieldname": "sb_push_rules",
+   "fieldtype": "Section Break",
+   "label": "Delivery Rules"
+  },
+  {
+   "fieldname": "push_rules",
+   "fieldtype": "Table",
+   "label": "Browser Push Rules",
+   "options": "Web Push Rule",
+   "description": "One row per DocType or event. On = send, Off = never send (always wins), Inherit = follow Default Delivery."
+  },
+  {
+   "fieldname": "sb_push_privacy",
+   "fieldtype": "Section Break",
+   "label": "Appearance and Privacy"
+  },
+  {
+   "fieldname": "push_default_title",
+   "fieldtype": "Data",
+   "label": "Default Title",
+   "default": "ERPNext"
+  },
+  {
+   "fieldname": "push_default_message",
+   "fieldtype": "Small Text",
+   "label": "Default Message",
+   "default": "You have a new notification."
+  },
+  {
+   "fieldname": "cb_push_privacy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "push_show_details",
+   "fieldtype": "Check",
+   "label": "Show Notification Details on Lock Screens",
+   "default": "0",
+   "description": "Off uses the generic title and message. On allows event messages and rule overrides."
+  },
+  {
+   "fieldname": "push_icon",
+   "fieldtype": "Attach Image",
+   "label": "Notification Icon",
+   "description": "Optional public site image. The device controls final styling."
+  },
+  {
+   "fieldname": "tab_desktop",
+   "fieldtype": "Tab Break",
+   "label": "Desktop App"
+  },
+  {
+   "fieldname": "desktop_intro",
+   "fieldtype": "HTML",
+   "options": "<p class='text-muted'>Native Windows, macOS and Ubuntu notifications from the companion app, even with the browser closed. Staff without access to this form connect from <a href='/app/desktop-notifications'>Desktop Notifications</a>.</p>"
+  },
+  {
+   "fieldname": "sb_desktop_my_computer",
+   "fieldtype": "Section Break",
+   "label": "This Computer"
+  },
+  {
+   "fieldname": "desktop_my_computer",
+   "fieldtype": "HTML",
+   "label": "This Computer"
+  },
+  {
+   "fieldname": "sb_desktop_settings",
+   "fieldtype": "Section Break",
+   "label": "Site Settings"
+  },
+  {
+   "fieldname": "desktop_enabled",
+   "fieldtype": "Check",
+   "label": "Enable Desktop App",
+   "default": "0",
+   "description": "Lets staff connect the desktop companion app."
+  },
+  {
+   "fieldname": "desktop_delivery_mode",
+   "fieldtype": "Select",
+   "label": "Default Delivery",
+   "options": "Only enabled rules\nAll notifications",
+   "default": "Only enabled rules",
+   "description": "Start with Only enabled rules and one rule, e.g. Purchase Order = On."
+  },
+  {
+   "fieldname": "sb_desktop_rules",
+   "fieldtype": "Section Break",
+   "label": "Delivery Rules"
+  },
+  {
+   "fieldname": "desktop_rules",
+   "fieldtype": "Table",
+   "label": "Desktop Rules",
+   "options": "Web Push Rule",
+   "description": "One row per DocType or event. On = send, Off = never send (always wins), Inherit = follow Default Delivery."
+  },
+  {
+   "fieldname": "sb_desktop_privacy",
+   "fieldtype": "Section Break",
+   "label": "Pop-up Privacy"
+  },
+  {
+   "fieldname": "desktop_default_title",
+   "fieldtype": "Data",
+   "label": "Default Title",
+   "default": "ERPNext"
+  },
+  {
+   "fieldname": "desktop_default_message",
+   "fieldtype": "Small Text",
+   "label": "Default Message",
+   "default": "You have a new notification."
+  },
+  {
+   "fieldname": "cb_desktop_privacy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "desktop_show_details",
+   "fieldtype": "Check",
+   "label": "Show Notification Details in Pop-ups",
+   "default": "0",
+   "description": "Off: pop-ups (and lock screens) show the generic title and message. The app's inbox still shows the record after an access check."
+  },
+  {
+   "fieldname": "sb_desktop_downloads",
+   "fieldtype": "Section Break",
+   "label": "Companion App Downloads"
+  },
+  {
+   "fieldname": "desktop_linux_download_url",
+   "fieldtype": "Data",
+   "options": "URL",
+   "label": "Ubuntu / Linux Download URL"
+  },
+  {
+   "fieldname": "desktop_windows_download_url",
+   "fieldtype": "Data",
+   "options": "URL",
+   "label": "Windows Download URL"
+  },
+  {
+   "fieldname": "desktop_macos_download_url",
+   "fieldtype": "Data",
+   "options": "URL",
+   "label": "macOS Download URL"
+  },
+  {
+   "fieldname": "sb_desktop_advanced",
+   "fieldtype": "Section Break",
+   "label": "Advanced",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "desktop_poll_seconds",
+   "fieldtype": "Int",
+   "label": "Check Interval (seconds)",
+   "default": "15",
+   "non_negative": 1,
+   "description": "How often each app asks for new alerts. Minimum 15."
+  },
+  {
+   "fieldname": "cb_desktop_advanced",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "desktop_retention_days",
+   "fieldtype": "Int",
+   "label": "Keep Desktop Alerts For (days)",
+   "default": "30",
+   "non_negative": 1
   }
  ],
  "index_web_pages_for_search": 1,

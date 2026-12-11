@@ -1,0 +1,79 @@
+{
+ "doctype": "DocType",
+ "module": "Notification Alerts",
+ "name": "Desktop Device",
+ "autoname": "hash",
+ "allow_rename": 0,
+ "title_field": "device_name",
+ "track_changes": 0,
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "device_name",
+   "fieldtype": "Data",
+   "label": "Device Name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "platform",
+   "fieldtype": "Data",
+   "label": "Platform",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "app_version",
+   "fieldtype": "Data",
+   "label": "App Version"
+  },
+  {
+   "fieldname": "last_check_in",
+   "fieldtype": "Datetime",
+   "label": "Last Check-in",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "last_alert_id",
+   "fieldtype": "Int",
+   "label": "Last Received Alert"
+  },
+  {
+   "fieldname": "token_hash",
+   "fieldtype": "Data",
+   "label": "Token Hash",
+   "reqd": 1,
+   "unique": 1,
+   "length": 64,
+   "hidden": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "device_name",
+  "platform",
+  "app_version",
+  "last_check_in",
+  "last_alert_id",
+  "token_hash"
+ ]
+}

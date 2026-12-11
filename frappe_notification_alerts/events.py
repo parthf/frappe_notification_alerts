@@ -10,6 +10,8 @@ emits the core ``notification`` realtime event.
 
 import frappe
 
+from frappe_notification_alerts.delivery import from_notification_log
+
 from frappe_notification_alerts.api import (
 	EVENT_NEW,
 	EVENT_REFRESH,
@@ -20,7 +22,8 @@ from frappe_notification_alerts.api import (
 
 
 def on_notification_log_insert(doc, method=None):
-	"""A new notification arrived: tell the recipient, with an exact count."""
+	"""Schedule background delivery and update the existing bell."""
+	from_notification_log(doc)
 	if not _is_enabled():
 		return
 

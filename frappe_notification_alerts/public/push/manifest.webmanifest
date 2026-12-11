@@ -1,0 +1,22 @@
+{
+  "name": "ERPNext",
+  "short_name": "ERPNext",
+  "id": "/app",
+  "start_url": "/app/notification-push",
+  "scope": "/app",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#175a8c",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

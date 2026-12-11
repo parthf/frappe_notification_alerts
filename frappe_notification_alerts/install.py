@@ -5,6 +5,18 @@ import frappe
 
 from frappe_notification_alerts.api import DEFAULT_SETTINGS, SETTINGS_DOCTYPE
 
+#: Browser Push and Desktop App tab defaults. Both channels stay off until an admin enables them.
+CHANNEL_DEFAULTS = {
+	"push_delivery_mode": "Only enabled rules",
+	"push_default_title": "ERPNext",
+	"push_default_message": "You have a new notification.",
+	"desktop_delivery_mode": "Only enabled rules",
+	"desktop_default_title": "ERPNext",
+	"desktop_default_message": "You have a new notification.",
+	"desktop_poll_seconds": 15,
+	"desktop_retention_days": 30,
+}
+
 
 def after_install():
 	"""Materialise the settings Single so admins see the defaults populated.
@@ -50,7 +62,7 @@ def apply_defaults(only_missing: bool = False):
 	doc = frappe.get_doc(SETTINGS_DOCTYPE)
 	changed = False
 
-	for fieldname, default in DEFAULT_SETTINGS.items():
+	for fieldname, default in {**DEFAULT_SETTINGS, **CHANNEL_DEFAULTS}.items():
 		if not doc.meta.has_field(fieldname):
 			continue
 

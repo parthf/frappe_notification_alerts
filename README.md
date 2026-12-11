@@ -11,6 +11,9 @@ any other installed app — without knowing anything about them.
 
 No Frappe core file is modified.
 
+Optional: [Enable browser Web Push or call the public notification API](docs/web-push.md).
+Optional: [Desktop notifications with the browser closed](docs/desktop.md) via a small companion app.
+
 ---
 
 ## What it does
@@ -136,11 +139,21 @@ frappe_notification_alerts/
 
 ## Configuration
 
-**Notification Alert Settings** (a Single doctype, System Manager only). Open it at:
+**Notification Alert Settings** (a Single doctype, System Manager only) holds everything this app does, in three tabs. Open it at:
 
 ```
 /app/notification-alert-settings
 ```
+
+| Tab | What it controls |
+|---|---|
+| **Bell & Sound** | The in-Desk bell animation, badge and sound (the table below) |
+| **Browser Push** | Opt-in browser/phone pop-ups: keys, rules, privacy. See [docs/web-push.md](docs/web-push.md) |
+| **Desktop App** | The desktop companion: rules, privacy, installer links. See [docs/desktop.md](docs/desktop.md) |
+
+The buttons at the top are grouped by tab (Bell & Sound, Browser Push, Desktop App). Staff manage their own devices on **Browser Notifications** (`/app/notification-push`) and **Desktop Notifications** (`/app/desktop-notifications`).
+
+Bell & Sound settings:
 
 | Setting | Default | Notes |
 |---|---|---|

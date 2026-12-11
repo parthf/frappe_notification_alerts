@@ -1,0 +1,9 @@
+{
+ "doctype": "Page",
+ "module": "Notification Alerts",
+ "name": "desktop-notifications",
+ "page_name": "desktop-notifications",
+ "title": "Desktop Notifications",
+ "standard": "Yes",
+ "roles": []
+}

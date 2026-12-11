@@ -1,0 +1,9 @@
+{
+ "doctype": "Page",
+ "module": "Notification Alerts",
+ "name": "notification-push",
+ "page_name": "notification-push",
+ "title": "Browser Notifications",
+ "standard": "Yes",
+ "roles": []
+}

@@ -56,3 +56,10 @@ doc_events = {
 # ---------------------------------------------------------------------------
 after_install = "frappe_notification_alerts.install.after_install"
 after_migrate = "frappe_notification_alerts.install.after_migrate"
+
+# ---------------------------------------------------------------------------
+# Desktop companion feed retention
+# ---------------------------------------------------------------------------
+scheduler_events = {
+	"daily": ["frappe_notification_alerts.desktop.cleanup"],
+}
