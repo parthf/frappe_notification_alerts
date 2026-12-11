@@ -83,14 +83,9 @@ class Desktop(unittest.TestCase):
 	def test_desktop_not_eligible_falls_back_to_browser_push(self):
 		frappe.get_cached_doc.return_value = config(rule("DocType", "Off", "Purchase Order"), mode="All notifications")
 		self.assertEqual(self.fan_out(), (False, False))
-		frappe.get_cached_doc.return_value = config(enabled=0)
-		frappe.get_cached_doc.side_effect = lambda doctype: (
-			config(enabled=0) if doctype == desktop.SETTINGS else config(mode="All notifications")
-		)
-		try:
-			self.assertEqual(self.fan_out(), (True, False))
-		finally:
-			frappe.get_cached_doc.side_effect = None
+		# Same settings doc, Desktop tab switched off, Browser Push tab on.
+		frappe.get_cached_doc.return_value = config(mode="All notifications", desktop={"enabled": 0})
+		self.assertEqual(self.fan_out(), (True, False))
 
 	# --- recording ---------------------------------------------------------------------------
 

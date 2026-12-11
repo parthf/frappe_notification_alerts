@@ -6,9 +6,9 @@ from frappe.commands import get_site, pass_context
 #: Stable file names the release workflow uploads next to the versioned installers,
 #: so ``.../releases/latest/download/<name>`` always points at the newest build.
 RELEASE_ASSETS = {
-	"linux_download_url": "Notification-Alerts-linux-amd64.deb",
-	"windows_download_url": "Notification-Alerts-windows-x64-setup.exe",
-	"macos_download_url": "Notification-Alerts-macos-universal.dmg",
+	"desktop_linux_download_url": "Notification-Alerts-linux-amd64.deb",
+	"desktop_windows_download_url": "Notification-Alerts-windows-x64-setup.exe",
+	"desktop_macos_download_url": "Notification-Alerts-macos-universal.dmg",
 }
 DEFAULT_RELEASES = "https://github.com/parthf/frappe_notification_alerts/releases/latest/download"
 
@@ -31,13 +31,13 @@ def setup_desktop_notifications(context, rules, downloads, show_details):
 	"""Turn on desktop notifications for a site. Safe to run again: it only adds what is missing."""
 	import frappe
 
-	from frappe_notification_alerts.desktop import SETTINGS
+	from frappe_notification_alerts.channel_settings import SETTINGS
 
 	site = get_site(context)
 	frappe.init(site=site)
 	frappe.connect()
 	try:
-		if not frappe.db.exists("DocType", SETTINGS):
+		if not frappe.get_meta(SETTINGS).has_field("desktop_enabled"):
 			raise click.ClickException(f"Run `bench --site {site} migrate` first: this app version is not migrated.")
 		rules = rules or ("Purchase Order",)
 		for doctype in rules:
@@ -46,13 +46,15 @@ def setup_desktop_notifications(context, rules, downloads, show_details):
 
 		doc = frappe.get_doc(SETTINGS)
 		changes = []
-		if not doc.enabled:
-			doc.enabled = 1
-			changes.append("enabled desktop notifications")
+		if not doc.desktop_enabled:
+			doc.desktop_enabled = 1
+			changes.append("enabled the Desktop App channel")
+		if not doc.desktop_delivery_mode:
+			doc.desktop_delivery_mode = "Only enabled rules"
 		for doctype in rules:
-			row = next((r for r in doc.rules if r.target == "DocType" and r.document_type == doctype), None)
+			row = next((r for r in doc.desktop_rules if r.target == "DocType" and r.document_type == doctype), None)
 			if row is None:
-				doc.append("rules", {"target": "DocType", "document_type": doctype, "mode": "On"})
+				doc.append("desktop_rules", {"target": "DocType", "document_type": doctype, "mode": "On"})
 				changes.append(f"added rule {doctype} = On")
 			elif row.mode != "On":
 				# An explicit Off was a deliberate admin choice; report it rather than override it.
@@ -63,9 +65,9 @@ def setup_desktop_notifications(context, rules, downloads, show_details):
 				if not doc.get(field):
 					doc.set(field, f"{base}/{asset}")
 					changes.append(f"set {field}")
-		if show_details is not None and bool(doc.show_details) != show_details:
-			doc.show_details = int(show_details)
-			changes.append(f"show_details = {int(show_details)}")
+		if show_details is not None and bool(doc.desktop_show_details) != show_details:
+			doc.desktop_show_details = int(show_details)
+			changes.append(f"desktop_show_details = {int(show_details)}")
 
 		if changes:
 			doc.flags.ignore_permissions = True

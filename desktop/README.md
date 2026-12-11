@@ -82,7 +82,7 @@ Not done yet: in-app auto-update (`tauri-plugin-updater` with a signing key pair
 
 ## Manual test: first milestone (Ubuntu)
 
-1. On the site: enable **Desktop Notification Settings** with one rule, *DocType Purchase Order = On*.
+1. On the site: in **Notification Alert Settings** → **Desktop App**, enable it with one rule, *DocType Purchase Order = On* (or run `bench --site <site> setup-desktop-notifications`).
 2. `npm run dev`. In ERPNext, go to **Desktop Notifications** → **Connect this computer** → confirm in the app. A *connected* notification appears.
 3. **Quit Chrome completely**: check that no `chrome` process is left in `ps`.
 4. As another user, create a situation that notifies the approver about a PO. For example, assign the PO to them, or use a Notification with the System Notification channel. A pop-up appears within 15s. Clicking it opens the PO.

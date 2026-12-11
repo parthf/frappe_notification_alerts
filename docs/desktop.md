@@ -21,12 +21,12 @@ The command only adds what is missing. It never switches an existing *Off* rule 
 
 Or set it up by hand:
 
-1. Open **Desktop Notification Settings**, tick **Enable Desktop Notifications**, and leave **Default Delivery** on *Only enabled rules*.
+1. Open **Notification Alert Settings** → **Desktop App** tab, tick **Enable Desktop App**, and leave **Default Delivery** on *Only enabled rules*.
 2. Add one rule to start, for example *DocType = Purchase Order, Mode = On*. Rules work like Browser Push rules. *Off* always wins, and an *Event* rule matches a `notify()` event key.
 3. Fill in the download links for each OS after you publish an installer.
 4. Optional: tick **Show Notification Details in Pop-ups**. When it's off, pop-ups (and lock screens) show only the generic title and message. The app's own inbox shows the record title after an access check.
 
-**Check Delivery for a User** on the settings form tells you which case applies: the site switch is off, a rule doesn't allow the alert, the user has no computer connected, or a computer has stopped checking in. It also lists the user's last 10 desktop alerts and whether each was received.
+**Desktop App → Check Delivery for a User** on the settings form tells you which case applies: the site switch is off, a rule doesn't allow the alert, the user has no computer connected, or a computer has stopped checking in. It also lists the user's last 10 desktop alerts and whether each was received.
 
 ## Staff setup
 

@@ -22,8 +22,8 @@ from frappe.rate_limiter import rate_limit
 from frappe.utils import add_to_date, cint, get_datetime, get_url, now_datetime
 
 from frappe_notification_alerts import web_push
+from frappe_notification_alerts.channel_settings import SETTINGS, channel
 
-SETTINGS = "Desktop Notification Settings"
 DEVICE = "Desktop Device"
 ALERT = "Desktop Alert"
 TOKEN_HEADER = "X-NFA-Device-Token"
@@ -50,7 +50,7 @@ CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 
 def settings():
-	return frappe.get_cached_doc(SETTINGS)
+	return channel("desktop")
 
 
 def active(config=None):

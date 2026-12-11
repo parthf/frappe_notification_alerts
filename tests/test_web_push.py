@@ -38,10 +38,24 @@ def rule(target, mode, doctype=None, event=None, title=None):
 								 title_override=title, message_override="")
 
 
-def config(*rules, enabled=1, mode="Only enabled rules", show_details=0):
-	return types.SimpleNamespace(enabled=enabled, delivery_mode=mode, rules=rules, show_details=show_details,
-								 default_title="Company ERP", default_message="", vapid_public_key="public",
-								 contact="mailto:admin@example.com", icon="")
+class FakeSettings(types.SimpleNamespace):
+	"""Stands in for Notification Alert Settings: channel fields are read as push_<name> /
+	desktop_<name> (by channel_settings) and as plain attributes (when passed in directly).
+	``push`` / ``desktop`` dicts override one channel only."""
+
+	def get(self, key, default=None):
+		for prefix in ("push", "desktop"):
+			if key.startswith(prefix + "_"):
+				name = key[len(prefix) + 1:]
+				overrides = self.__dict__.get(prefix) or {}
+				return overrides[name] if name in overrides else getattr(self, name, default)
+		return getattr(self, key, default)
+
+
+def config(*rules, enabled=1, mode="Only enabled rules", show_details=0, push=None, desktop=None):
+	return FakeSettings(enabled=enabled, delivery_mode=mode, rules=rules, show_details=show_details,
+						default_title="Company ERP", default_message="", vapid_public_key="public",
+						contact="mailto:admin@example.com", icon="", push=push, desktop=desktop)
 
 
 class Notifications(unittest.TestCase):

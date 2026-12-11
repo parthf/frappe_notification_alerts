@@ -10,7 +10,8 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
-SETTINGS = "Web Push Settings"
+from frappe_notification_alerts.channel_settings import SETTINGS, channel
+
 SUBSCRIPTION = "Web Push Device"
 EVENT = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+")
 KEY = re.compile(r"[A-Za-z0-9_-]+")
@@ -40,7 +41,7 @@ def can_receive(user, doctype=None, name=None):
 
 
 def settings():
-	return frappe.get_cached_doc(SETTINGS)
+	return channel("push")
 
 
 def _active(config):
@@ -195,15 +196,15 @@ def generate_keys():
 	from cryptography.hazmat.primitives.asymmetric import ec
 
 	config = frappe.get_doc(SETTINGS)
-	if config.vapid_public_key:
-		return {"public_key": config.vapid_public_key}
+	if config.push_vapid_public_key:
+		return {"public_key": config.push_vapid_public_key}
 	private = ec.generate_private_key(ec.SECP256R1())
-	config.vapid_private_key = _b64(private.private_numbers().private_value.to_bytes(32, "big"))
-	config.vapid_public_key = _b64(private.public_key().public_bytes(
+	config.push_vapid_private_key = _b64(private.private_numbers().private_value.to_bytes(32, "big"))
+	config.push_vapid_public_key = _b64(private.public_key().public_bytes(
 		serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint,
 	))
 	config.save()
-	return {"public_key": config.vapid_public_key}
+	return {"public_key": config.push_vapid_public_key}
 
 
 def record_url(doctype, name):

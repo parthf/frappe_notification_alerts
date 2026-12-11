@@ -34,8 +34,8 @@ frappe.pages["desktop-notifications"].on_page_load = (wrapper) => {
 			$("<p>").text(__("Your administrator has not enabled desktop notifications for this site yet.")).appendTo(box);
 			if (state.is_manager) {
 				$("<button type='button'>").addClass("btn btn-primary btn-sm")
-					.text(__("Open Desktop Notification Settings"))
-					.on("click", () => frappe.set_route("Form", "Desktop Notification Settings")).appendTo(box);
+					.text(__("Open Notification Alert Settings"))
+					.on("click", () => frappe.set_route("Form", "Notification Alert Settings")).appendTo(box);
 			}
 			return;
 		}

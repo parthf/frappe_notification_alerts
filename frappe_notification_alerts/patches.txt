@@ -1,3 +1,4 @@
 [pre_model_sync]
 
 [post_model_sync]
+frappe_notification_alerts.patches.v1_8.merge_channel_settings

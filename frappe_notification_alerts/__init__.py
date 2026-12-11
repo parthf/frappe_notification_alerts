@@ -1,4 +1,4 @@
-__version__ = "1.7.0"
+__version__ = "1.8.0"
 
 def notify(*, user, title, message="", reference=None, event, channels=("desk", "push")):
 	"""Send a notification from trusted Frappe server code. See docs/web-push.md."""
