@@ -444,25 +444,30 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
 /// match the host desktop and crash GTK at startup (seen on Ubuntu 26.04: "Settings schema
 /// ... does not contain a key named 'antialiasing'"). This app is not a Snap, so restore the
 /// host's values. Must run before GTK initialises, while the process is single-threaded.
+///
+/// Detection does not rely on SNAP_NAME (VS Code's terminal does not always export it):
+/// a variable is restored from its `<NAME>_*_SNAP_ORIG` copy when one exists, or dropped when
+/// it points into /snap/.
 #[cfg(target_os = "linux")]
 fn drop_inherited_snap_environment() {
     use std::env;
-    let Ok(snap_name) = env::var("SNAP_NAME") else { return };
-    if snap_name == env!("CARGO_PKG_NAME") {
-        return;
+    if env::var("SNAP_NAME").is_ok_and(|name| name == env!("CARGO_PKG_NAME")) {
+        return; // we are the Snap: these paths are ours
     }
-    for name in [
+    const NAMES: [&str; 11] = [
         "GSETTINGS_SCHEMA_DIR", "GTK_PATH", "GTK_EXE_PREFIX", "GTK_IM_MODULE_FILE", "GIO_MODULE_DIR",
-        "GDK_PIXBUF_MODULE_FILE", "GDK_PIXBUF_MODULEDIR", "LOCPATH",
-    ] {
-        env::remove_var(name);
-    }
-    // Snaps keep the host's originals under *_VSCODE_SNAP_ORIG (or similar *_SNAP_ORIG names).
-    for name in ["XDG_DATA_DIRS", "XDG_CONFIG_DIRS"] {
-        let original = env::vars().find(|(key, _)| key.starts_with(name) && key.ends_with("_SNAP_ORIG"));
+        "GDK_PIXBUF_MODULE_FILE", "GDK_PIXBUF_MODULEDIR", "LOCPATH", "GDK_BACKEND", "XDG_DATA_DIRS",
+        "XDG_CONFIG_DIRS",
+    ];
+    let saved: Vec<(String, String)> = env::vars().filter(|(key, _)| key.ends_with("_SNAP_ORIG")).collect();
+    for name in NAMES {
+        let prefix = format!("{name}_");
+        let original = saved.iter().find(|(key, _)| key.starts_with(&prefix)).map(|(_, value)| value);
         match original {
-            Some((_, value)) if !value.is_empty() => env::set_var(name, value),
-            _ => env::remove_var(name),
+            Some(value) if !value.is_empty() => env::set_var(name, value),
+            Some(_) => env::remove_var(name),
+            None if env::var(name).is_ok_and(|value| value.contains("/snap/")) => env::remove_var(name),
+            None => {}
         }
     }
 }
