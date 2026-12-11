@@ -15,7 +15,15 @@ src-tauri/src/
 
 ## Build on Ubuntu
 
-One-time setup:
+One command installs whatever is missing (system libraries, Rust, Tauri CLI) and starts the app. It is safe to run again:
+
+```bash
+./scripts/bootstrap.sh          # run the app against your ERPNext site
+./scripts/bootstrap.sh mock     # run it against the mock site (no ERPNext)
+./scripts/bootstrap.sh build    # produce the .deb and .AppImage installers
+```
+
+Staff never need any of this; they install the prebuilt installer. Manual equivalent of the one-time setup:
 
 ```bash
 sudo apt install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
