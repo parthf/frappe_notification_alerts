@@ -24,7 +24,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 source "$HOME/.cargo/env"
 ```
 
-Then, from this folder:
+Then, from this folder (or just `make dev` to use the mock site instead of ERPNext):
 
 ```bash
 npm install
@@ -32,6 +32,35 @@ npm run dev             # runs the app; registers erpnext-alerts:// for this bui
 cargo test --manifest-path src-tauri/Cargo.toml   # unit tests
 npm run build           # .deb and .AppImage in src-tauri/target/release/bundle/
 ```
+
+## Without ERPNext: the mock site
+
+`mock/server.mjs` is a dependency-free stand-in for an ERPNext site. It has the same endpoints and reply shapes as `desktop.py`, plus a page with **Connect this computer** and buttons to send a PO alert, a burst of 5 alerts, a 2-day-old alert (inbox only, no pop-up) or a test notification.
+
+```bash
+make dev        # mock site on http://localhost:8787 + the app; open the mock page and click Connect
+make mock       # mock site only
+make test       # mock contract test + Rust unit tests
+```
+
+The mock keeps everything in memory. Restarting it revokes every device, which is a quick way to test the *disconnected* state.
+
+## Releases
+
+Push a tag that matches the version in `src-tauri/tauri.conf.json`:
+
+```bash
+git tag desktop-v0.1.0 && git push origin desktop-v0.1.0
+```
+
+`.github/workflows/desktop-release.yml` then builds `.deb`/`.AppImage` (Ubuntu 22.04, so the build also runs on newer Ubuntu releases), NSIS/MSI (Windows) and a universal `.dmg` (macOS). It creates a draft release and publishes it only after every OS has built. Each build also uploads a stable-named copy (`Notification-Alerts-linux-amd64.deb`, `Notification-Alerts-windows-x64-setup.exe`, `Notification-Alerts-macos-universal.dmg`). These are the files that `bench setup-desktop-notifications` links from `.../releases/latest/download/`.
+
+Signing uses repository secrets and is skipped when they are missing. The workflow runs only in the upstream repository, so forks never get signing credentials or publish releases:
+
+- **macOS:** `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`. Unsigned builds are blocked by Gatekeeper, so staff would have to right-click → Open.
+- **Windows:** `WINDOWS_CERTIFICATE` (base64 `.pfx`) and `WINDOWS_CERTIFICATE_PASSWORD`. Unsigned builds trigger a SmartScreen warning.
+
+Not done yet: in-app auto-update (`tauri-plugin-updater` with a signing key pair). For now, staff install new versions over the old one.
 
 ## Behaviour
 

@@ -1,0 +1,130 @@
+# Builds the companion installers when a tag like desktop-v0.1.0 is pushed.
+#
+# Runs only in the upstream repository: forks never see signing secrets and never publish.
+# Optional secrets (builds are unsigned when they are missing):
+#   macOS:   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#            APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID   (sign + notarize)
+#   Windows: WINDOWS_CERTIFICATE, WINDOWS_CERTIFICATE_PASSWORD (Authenticode .pfx, base64)
+name: Desktop release
+
+on:
+  push:
+    tags: ["desktop-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.repository == 'parthf/frappe_notification_alerts'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            args: ""
+          - os: windows-latest
+            args: ""
+          - os: macos-latest
+            args: "--target universal-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    env:
+      HAS_WINDOWS_CERT: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
+      HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches app version
+        shell: bash
+        run: |
+          version=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          test "desktop-v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME != desktop-v$version"; exit 1; }
+
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Import Windows signing certificate
+        if: runner.os == 'Windows' && env.HAS_WINDOWS_CERT == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "cert.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password (ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force)
+          Remove-Item $pfx
+          $conf = Get-Content desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $conf.bundle | Add-Member -Force windows ([pscustomobject]@{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = "sha256"; timestampUrl = "http://timestamp.digicert.com" })
+          $conf | ConvertTo-Json -Depth 20 | Set-Content desktop/src-tauri/tauri.conf.json
+
+      # Only set when present: the bundler treats an empty APPLE_CERTIFICATE as a certificate to import.
+      - name: Apple signing environment
+        if: runner.os == 'macOS' && env.HAS_APPLE_CERT == 'true'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -n "${!name}" ]; then echo "::add-mask::${!name}"; echo "$name=${!name}" >> "$GITHUB_ENV"; fi
+          done
+
+      - run: npm ci
+        working-directory: desktop
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: "Notification Alerts desktop ${{ github.ref_name }}"
+          releaseBody: "Install, then open ERPNext → Desktop Notifications → Connect this computer."
+          releaseDraft: true
+          args: ${{ matrix.args }}
+
+      # Stable names, so `bench setup-desktop-notifications` can link .../releases/latest/download/<name>.
+      - name: Upload stable-named copies
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          out="$RUNNER_TEMP/stable"; mkdir -p "$out"
+          case "$RUNNER_OS" in
+            Linux)
+              cp desktop/src-tauri/target/release/bundle/deb/*.deb "$out/Notification-Alerts-linux-amd64.deb"
+              cp desktop/src-tauri/target/release/bundle/appimage/*.AppImage "$out/Notification-Alerts-linux-x86_64.AppImage" ;;
+            Windows)
+              cp desktop/src-tauri/target/release/bundle/nsis/*-setup.exe "$out/Notification-Alerts-windows-x64-setup.exe" ;;
+            macOS)
+              cp desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg "$out/Notification-Alerts-macos-universal.dmg" ;;
+          esac
+          gh release upload "$GITHUB_REF_NAME" "$out"/* --clobber
+
+  publish:
+    needs: build
+    if: github.repository == 'parthf/frappe_notification_alerts'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the draft once every OS built
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest

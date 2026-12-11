@@ -9,6 +9,18 @@ The bell and Browser Push keep working as before and are configured separately.
 
 ## Admin setup
 
+One command, safe to run again:
+
+```bash
+bench --site <site> setup-desktop-notifications                     # enables it, adds Purchase Order = On, links the latest installers
+bench --site <site> setup-desktop-notifications --rule "Material Request" --rule "Leave Application"
+bench --site <site> setup-desktop-notifications --downloads https://files.example.com/erp-desktop   # your own installer host
+```
+
+The command only adds what is missing. It never switches an existing *Off* rule back on and never replaces download links you have already set. Add `--show-details` to show record titles in pop-ups, or `--generic-popups` to switch that off again.
+
+Or set it up by hand:
+
 1. Open **Desktop Notification Settings**, tick **Enable Desktop Notifications**, and leave **Default Delivery** on *Only enabled rules*.
 2. Add one rule to start, for example *DocType = Purchase Order, Mode = On*. Rules work like Browser Push rules. *Off* always wins, and an *Event* rule matches a `notify()` event key.
 3. Fill in the download links for each OS after you publish an installer.
